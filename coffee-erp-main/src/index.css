@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* خطوط Hacket: Plex للنصوص والأرقام (الإنجليزي أولاً عشان الأرقام تفضل لاتينية)، وAlexandria للعناوين العربية */
+:root { --body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, Tahoma, sans-serif; --display: "Sora", "Alexandria", system-ui, sans-serif; --mono: "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, monospace; }
+body { font-family: var(--body); background: #F5F8F7; color: #0A1719; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .font-display { font-family: var(--display); letter-spacing: 0; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid #0B7A70; outline-offset: 2px; }
