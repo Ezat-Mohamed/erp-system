@@ -1,0 +1,1 @@
+export const waLink = (n, text) => { let d = String(n || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) d = "2" + d; return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ""}`; };

@@ -1,9 +1,4 @@
 // المحتوى الافتراضي لصفحة الموقع (Landing). اللي بتغيّره من لوحة المزوّد بيتحفظ فوقه.
-export const LANDING_ICONS = {
-  sales: "فواتير ومبيعات", van: "عربيات ومخازن", cash: "تحصيل وعهدة", chart: "تقارير", users: "فريق ومناديب",
-  map: "خريطة ومواقع", offline: "شغال من غير نت", shield: "أمان وصلاحيات", phone: "كول سنتر", wallet: "خزنة ومرتبات",
-};
-
 export const DEFAULT_LANDING = {
   brand: "Hacket ERP",
   tagline: "سيستم واحد للمبيعات والمناديب والمخازن والحسابات",

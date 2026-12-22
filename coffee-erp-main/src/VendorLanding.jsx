@@ -3,8 +3,8 @@
    ===================================================================== */
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { supabase as hub } from "./supabase.js";
-import { DEFAULT_LANDING, mergeLanding, LANDING_ICONS, LEAD_STATUS } from "./landingDefaults.js";
-import { Save, Loader2, Plus, Trash2, Eye, X, ExternalLink, RotateCcw, MessageCircle, Phone, Download, Search, ChevronUp, ChevronDown, Inbox } from "lucide-react";
+import { DEFAULT_LANDING, mergeLanding, LEAD_STATUS } from "./landingDefaults.js";
+import { Save, Loader2, Trash2, Eye, X, ExternalLink, RotateCcw, MessageCircle, Phone, Download, Search, ChevronUp, ChevronDown, Inbox } from "lucide-react";
 
 const Landing = lazy(() => import("./Landing.jsx"));
 const card = "bg-white rounded-2xl shadow-sm border border-stone-200 p-4";
@@ -25,25 +25,6 @@ function Section({ title, children, open: o = false }) {
     <div className={card}>
       <button className="w-full flex justify-between items-center font-bold" onClick={() => setOpen(!open)} aria-expanded={open}>{title}{open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}</button>
       {open && <div className="mt-4">{children}</div>}
-    </div>
-  );
-}
-// محرر قايمة (مميزات، خطوات، أسئلة...)
-function ListEditor({ items, onChange, blank, render, addLabel }) {
-  const up = (i, v) => onChange(items.map((x, k) => (k === i ? { ...x, ...v } : x)));
-  const move = (i, d) => { const n = [...items]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; onChange(n); };
-  return (
-    <div className="space-y-3">
-      {items.map((x, i) => (
-        <div key={i} className="border border-stone-200 rounded-xl p-3 bg-stone-50">
-          <div className="flex justify-end gap-1 mb-1">
-            <button className="p-1 text-stone-500 hover:text-stone-800" aria-label="لفوق" title="لفوق" onClick={() => move(i, -1)}><ChevronUp size={16} /></button>
-            <button className="p-1 text-stone-500 hover:text-stone-800" aria-label="لتحت" title="لتحت" onClick={() => move(i, 1)}><ChevronDown size={16} /></button>
-            <button className="p-1 text-stone-400 hover:text-rose-600" aria-label="مسح" title="مسح" onClick={() => onChange(items.filter((_, k) => k !== i))}><Trash2 size={16} /></button>
-          </div>
-          {render(x, (v) => up(i, v))}
-        </div>))}
-      <button className={btnS + " text-sm"} onClick={() => onChange([...items, { ...blank }])}><Plus size={16} />{addLabel}</button>
     </div>
   );
 }
@@ -91,59 +72,9 @@ export function LandingEditor() {
         {t("siteUrl", "رابط الصفحة", { ltr: true, ph: "https://...vercel.app", hint: "بعد ما تعمل المشروع على Vercel، عشان زرار «افتح الموقع»" })}
       </Section>
 
-      <Section title="أول الصفحة (العنوان الكبير)">
-        <Field label="العنوان"><textarea className={inp} value={c.hero.title} onChange={(e) => setIn("hero")({ title: e.target.value })} /></Field>
-        <Field label="الوصف"><textarea className={inp + " min-h-24"} value={c.hero.subtitle} onChange={(e) => setIn("hero")({ subtitle: e.target.value })} /></Field>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="كلام الزرار"><input className={inp} value={c.hero.cta} onChange={(e) => setIn("hero")({ cta: e.target.value })} /></Field>
-          <Field label="سطر صغير تحت الزرار"><input className={inp} value={c.hero.note} onChange={(e) => setIn("hero")({ note: e.target.value })} /></Field>
-        </div>
-      </Section>
-
-      <Section title={`أرقام سريعة (${c.stats.length})`}>
-        <ListEditor items={c.stats} onChange={(stats) => set({ stats })} blank={{ value: "", label: "" }} addLabel="رقم جديد"
-          render={(x, up) => <div className="grid sm:grid-cols-3 gap-2"><input className={inp} value={x.value} onChange={(e) => up({ value: e.target.value })} placeholder="مثلاً: 50+" /><input className={inp + " sm:col-span-2"} value={x.label} onChange={(e) => up({ label: e.target.value })} placeholder="مثلاً: شركة شغالة على السيستم" /></div>} />
-      </Section>
-
-      <Section title={`المميزات (${c.features.length})`}>
-        <ListEditor items={c.features} onChange={(features) => set({ features })} blank={{ icon: "sales", title: "", text: "" }} addLabel="ميزة جديدة"
-          render={(x, up) => <>
-            <div className="grid sm:grid-cols-3 gap-2 mb-2">
-              <select className={inp} value={x.icon} onChange={(e) => up({ icon: e.target.value })} aria-label="الأيقونة">{Object.entries(LANDING_ICONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-              <input className={inp + " sm:col-span-2"} value={x.title} onChange={(e) => up({ title: e.target.value })} placeholder="العنوان" />
-            </div>
-            <textarea className={inp} value={x.text} onChange={(e) => up({ text: e.target.value })} placeholder="الوصف" />
-          </>} />
-      </Section>
-
-      <Section title={`إزاي نبدأ (${c.steps.length} خطوات)`}>
-        <ListEditor items={c.steps} onChange={(steps) => set({ steps })} blank={{ title: "", text: "" }} addLabel="خطوة جديدة"
-          render={(x, up) => <><input className={inp + " mb-2"} value={x.title} onChange={(e) => up({ title: e.target.value })} placeholder="العنوان" /><textarea className={inp} value={x.text} onChange={(e) => up({ text: e.target.value })} placeholder="الوصف" /></>} />
-      </Section>
-
-      <Section title={`الباقات والأسعار (${c.plans.length})`}>
-        <p className="text-xs text-stone-500 mb-3">لو سبت السعر فاضي هيظهر «كلمنا للسعر». امسح كل الباقات لو مش عايز القسم ده يظهر.</p>
-        <ListEditor items={c.plans} onChange={(plans) => set({ plans })} blank={{ name: "", price: "", period: "شهرياً", highlight: false, features: [] }} addLabel="باقة جديدة"
-          render={(x, up) => <>
-            <div className="grid sm:grid-cols-3 gap-2 mb-2">
-              <input className={inp} value={x.name} onChange={(e) => up({ name: e.target.value })} placeholder="اسم الباقة" />
-              <input className={inp} value={x.price} onChange={(e) => up({ price: e.target.value })} placeholder="السعر (مثلاً 1,500 ج.م)" />
-              <input className={inp} value={x.period} onChange={(e) => up({ period: e.target.value })} placeholder="شهرياً" />
-            </div>
-            <textarea className={inp + " min-h-24 mb-2"} value={(x.features || []).join("\n")} onChange={(e) => up({ features: e.target.value.split("\n") })} placeholder="كل ميزة في سطر" />
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!x.highlight} onChange={(e) => up({ highlight: e.target.checked })} />مميزة («الأكتر طلباً»)</label>
-          </>} />
-      </Section>
-
-      <Section title={`أسئلة بتتسأل كتير (${c.faq.length})`}>
-        <ListEditor items={c.faq} onChange={(faq) => set({ faq })} blank={{ q: "", a: "" }} addLabel="سؤال جديد"
-          render={(x, up) => <><input className={inp + " mb-2"} value={x.q} onChange={(e) => up({ q: e.target.value })} placeholder="السؤال" /><textarea className={inp} value={x.a} onChange={(e) => up({ a: e.target.value })} placeholder="الإجابة" /></>} />
-      </Section>
-
-      <Section title="جزء «تواصل معانا»">
-        <Field label="العنوان"><input className={inp} value={c.contact.title} onChange={(e) => setIn("contact")({ title: e.target.value })} /></Field>
-        <Field label="الوصف"><textarea className={inp} value={c.contact.subtitle} onChange={(e) => setIn("contact")({ subtitle: e.target.value })} /></Field>
-        <Field label="الرسالة بعد ما الزائر يبعت"><input className={inp} value={c.contact.thanks} onChange={(e) => setIn("contact")({ thanks: e.target.value })} /></Field>
+      <Section title="بعد ما الزائر يبعت طلب">
+        <Field label="رسالة الشكر"><input className={inp} value={c.contact.thanks} onChange={(e) => setIn("contact")({ thanks: e.target.value })} /></Field>
+        <p className="text-xs text-stone-500 mt-3">باقي كلام الصفحة وصورها مربوط بتصميم الـ 3D، وبيتعدّل من الكود.</p>
       </Section>
 
       <Section title="جوجل والإعلانات">
